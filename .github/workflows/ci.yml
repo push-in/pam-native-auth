@@ -39,3 +39,5 @@ jobs:
         run: php tests/biometrics.php
       - name: Verify screen privacy bridge contracts
         run: php tests/screen-privacy.php
+      - name: Verify device key bridge contracts
+        run: php tests/device-key.php

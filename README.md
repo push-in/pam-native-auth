@@ -76,10 +76,11 @@ Platform SDKs, credentials, entitlements, physical hardware and store configurat
 - OAuth 2.1 authorization-code flows with PKCE
 - Logout, revocation and credential-rotation workflows
 - Biometric unlock and concealed content after backgrounding
+- Sessions bound to a hardware key, with signed requests a stolen token cannot reproduce
 
 | | |
 | --- | --- |
-| **Native path** | Android Keystore · Apple Keychain |
+| **Native path** | Android Keystore (StrongBox) · Apple Keychain · Secure Enclave |
 | **Application model** | Composer package + generated native integration |
 | **Design rule** | Independent module; no feed, vertical or application template bundled |
 
@@ -91,6 +92,8 @@ Platform SDKs, credentials, entitlements, physical hardware and store configurat
 | `Biometrics` | Check availability and request system biometric authentication. |
 | `ScreenPrivacy` | Conceal protected content until the application explicitly authorizes reveal. |
 | `AuthVault` | Store, check, retrieve and delete encrypted secrets; `exists()` never returns secret material. |
+| `DeviceKey` | Non-exportable ECDSA P-256 device keys: public key (SPKI), SHA256withECDSA signatures and a hashed stable device id. |
+| `DeviceKeyPublicKey` / `DeviceKeyProtection` | Public key record and where the private key lives (software, TEE, StrongBox or Secure Enclave). |
 | `Pkce` / `PkcePair` | Generate and verify OAuth 2.1 S256 PKCE material. |
 | `CredentialAccessibility` | Choose the native credential accessibility policy. |
 | `AuthOperationState` | Typed result state for vault operations. |
@@ -105,6 +108,29 @@ All coded states, kinds and variants are sequential integer-backed enums. Use en
 `ScreenPrivacy` keeps content covered after backgrounding until the application explicitly calls `reveal`. Android also blocks screenshots on the protected Activity and conceals accessibility content. iOS covers inactive scene windows; it does not prevent screenshots.
 
 These primitives do not implement an application session gate or cryptographically bind vault retrieval to biometric authentication. Gate credential access, request dispatch and navigation together; validate session expiry and revocation with your backend before revealing private content.
+
+<a id="device-keys"></a>
+## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Device-bound keys
+
+`DeviceKey` creates an ECDSA P-256 key pair inside the Android Keystore (StrongBox when the device has one, otherwise the TEE) or the Apple Secure Enclave (a this-device-only Keychain key where there is no enclave, such as the Simulator). The private key cannot be exported; PHP only receives the public key and signatures.
+
+```php
+use Pam\Native\Auth\DeviceKey;
+use Pam\Native\Auth\DeviceKeyPublicKey;
+
+DeviceKey::publicKey('device.alice', function (?DeviceKeyPublicKey $key, ?string $error): void {
+    // $key->publicKey: SubjectPublicKeyInfo DER (91 bytes), base64url. Register it with your backend.
+});
+
+DeviceKey::sign('device.alice', "GET|/api/profile|{$timestamp}|{$nonce}", function (?string $signature, ?string $error): void {
+    // SHA256withECDSA over the UTF-8 message, DER, base64url. null on any failure.
+});
+
+DeviceKey::deviceIdHash(fn (?string $sha256Hex) => /* the raw identifier never crosses the bridge */ null);
+DeviceKey::delete('device.alice', fn ($state) => null); // on logout or revocation
+```
+
+Every call completes exactly once and reports failures through the callback (no key, missing plugin in an older binary, keystore error), so a request can always go out without a proof. Calls run off the UI thread; StrongBox signatures can take a few hundred milliseconds, so bound them with a timeout on the request path. Keys survive app restarts; on iOS they also survive a reinstall, so delete and re-register when your own install state is gone. Verify signatures server-side with `openssl_verify($message, $der, $spkiPem, OPENSSL_ALGO_SHA256)`. See [docs/device-keys.md](docs/device-keys.md).
 
 <a id="production-checklist"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Production checklist
@@ -132,6 +158,7 @@ Security vulnerabilities should be reported through the repository security poli
 - [PAM introduction](https://pamphp.com/introduction/)
 - [Biometrics API](docs/biometrics.md)
 - [Screen privacy API and lifecycle](docs/screen-privacy.md)
+- [Device-bound keys](docs/device-keys.md)
 - [Native validation evidence and limitations](docs/native-validation.md)
 - [Plugin lifecycle compatibility](docs/plugin-lifecycle-compatibility.md)
 - [Plugin and native capability model](https://pamphp.com/native/plugins/)
