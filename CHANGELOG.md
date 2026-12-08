@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 - 2026-12-08
+
+- Added: `DeviceKey` (`auth.devicekey` module), non-exportable ECDSA P-256
+  device keys for binding a session to the hardware. Android uses the
+  Keystore, StrongBox when the device has one and the TEE otherwise; iOS uses
+  the Secure Enclave, or a this-device-only Keychain key where there is none.
+  `publicKey()` creates the key on first use and returns the 91-byte SPKI
+  (base64url) with its `DeviceKeyProtection`; `sign()` returns a DER
+  SHA256withECDSA signature (base64url); `exists()`, `delete()` and
+  `deviceIdHash()` (SHA-256 of Android ID or of a Keychain identifier; the raw
+  value never crosses the bridge). Every call completes once and fails closed
+  through its callback; keystore work runs off the UI thread. No new
+  permission or dependency.
+- Tests: PHP bridge contracts (signatures verified with OpenSSL), Android
+  instrumented keystore round trip (API 36), iOS XCTest.
+
 ## 0.4.5 - 2026-11-18
 
 - Fixed: `Biometrics::authenticate()` called from `onMounted` under `pam dev`

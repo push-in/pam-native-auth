@@ -27,6 +27,11 @@
             "Failed": 5,
             "Busy": 6
         },
+        "DeviceKeyProtection": {
+            "Software": 1,
+            "TrustedEnvironment": 2,
+            "SecureElement": 3
+        },
         "ScreenPrivacyResult": {
             "Concealed": 1,
             "Revealed": 2,
@@ -34,6 +39,11 @@
         }
     },
     "records": {
+        "DeviceKeyPublicKey": {
+            "publicKey": "string",
+            "protection": "DeviceKeyProtection",
+            "created": "bool"
+        },
         "CredentialMetadata": {
             "key": "string",
             "createdAt": "int",

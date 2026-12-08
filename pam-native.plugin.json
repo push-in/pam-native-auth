@@ -31,7 +31,8 @@
         ],
         "frameworks": [
             "Security",
-            "LocalAuthentication"
+            "LocalAuthentication",
+            "CryptoKit"
         ],
         "usageDescriptions": {
             "NSFaceIDUsageDescription": "Authenticate to unlock your account."
@@ -53,6 +54,11 @@
             "name": "auth.privacy",
             "class": "dev.pam.auth.ScreenPrivacyModule",
             "iosClass": "ScreenPrivacyModule"
+        },
+        {
+            "name": "auth.devicekey",
+            "class": "dev.pam.auth.DeviceKeyModule",
+            "iosClass": "DeviceKeyModule"
         },
         {
             "name": "biometrics",
