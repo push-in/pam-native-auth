@@ -33,6 +33,8 @@ $pem = "-----BEGIN PUBLIC KEY-----\n".chunk_split(base64_encode($der), 64, "\n")
 $ok = openssl_verify($message, base64_decode(strtr($signature, '-_', '+/')), $pem, OPENSSL_ALGO_SHA256) === 1;
 ```
 
+Signatures come straight from the keystore, so `s` can be in either half of the curve order. Verifiers that reject malleable signatures (low-S only) need the caller to normalize: when `s > n/2`, replace it with `n - s` and re-encode the DER.
+
 Register keys only after a fresh, strongly authenticated login and a server-issued challenge, and include a hash of the bearer token, a timestamp and a single-use nonce in every signed message.
 
 ## Lifecycle

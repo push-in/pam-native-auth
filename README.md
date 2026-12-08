@@ -130,7 +130,7 @@ DeviceKey::deviceIdHash(fn (?string $sha256Hex) => /* the raw identifier never c
 DeviceKey::delete('device.alice', fn ($state) => null); // on logout or revocation
 ```
 
-Every call completes exactly once and reports failures through the callback (no key, missing plugin in an older binary, keystore error), so a request can always go out without a proof. Calls run off the UI thread; StrongBox signatures can take a few hundred milliseconds, so bound them with a timeout on the request path. Keys survive app restarts; on iOS they also survive a reinstall, so delete and re-register when your own install state is gone. Verify signatures server-side with `openssl_verify($message, $der, $spkiPem, OPENSSL_ALGO_SHA256)`. See [docs/device-keys.md](docs/device-keys.md).
+Every call completes exactly once and reports failures through the callback (no key, missing plugin in an older binary, keystore error), so a request can always go out without a proof. Calls run off the UI thread; StrongBox signatures can take a few hundred milliseconds, so bound them with a timeout on the request path. Keys survive app restarts; on iOS they also survive a reinstall, so delete and re-register when your own install state is gone. Verify signatures server-side with `openssl_verify($message, $der, $spkiPem, OPENSSL_ALGO_SHA256)`; signatures are not normalized to low-S, so normalize before sending if your verifier requires it. See [docs/device-keys.md](docs/device-keys.md).
 
 <a id="production-checklist"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Production checklist
