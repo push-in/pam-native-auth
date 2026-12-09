@@ -29,7 +29,7 @@ final class AuthVault
         $this->assertKey($key);
         return NativeModules::call(self::MODULE, 'retrieve', ['key' => $key], static function (NativeModuleResult $result) use ($complete): void {
             $state = self::state($result);
-            $secret = $result->values()['secret'] ?? null;
+            $secret = $state === AuthOperationState::Succeeded ? ($result->values()['secret'] ?? null) : null;
             $complete($state, is_string($secret) ? $secret : null, $result->succeeded() ? null : $result->message());
         });
     }

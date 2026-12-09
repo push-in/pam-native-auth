@@ -70,6 +70,36 @@ $test('vault existence checks never request the secret', static function () use 
     $assert($state === AuthOperationState::Succeeded);
 });
 
+foreach ([
+    'successful read' => [ModuleResultStatus::Success, Wire::map(['state' => AuthOperationState::Succeeded->value, 'secret' => 'local-test-secret']), AuthOperationState::Succeeded, 'local-test-secret', null],
+    'missing credential' => [ModuleResultStatus::Success, Wire::map(['state' => AuthOperationState::NotFound->value]), AuthOperationState::NotFound, null, null],
+    'denied read with stray secret' => [ModuleResultStatus::Success, Wire::map(['state' => AuthOperationState::Denied->value, 'secret' => 'local-test-secret']), AuthOperationState::Denied, null, null],
+    'textual native failure' => [ModuleResultStatus::Failure, 'security(-34018)', AuthOperationState::Failed, null, 'security(-34018)'],
+    'empty native failure' => [ModuleResultStatus::Failure, '', AuthOperationState::Failed, null, ''],
+] as $name => [$status, $payload, $expectedState, $expectedSecret, $expectedError]) {
+    $test('vault asynchronous retrieval completes: '.$name, static function () use ($assert, $status, $payload, $expectedState, $expectedSecret, $expectedError): void {
+        $transport = new class implements NativeModuleTransport {
+            public ?Closure $pending = null;
+            public function invoke(int $requestId, string $module, string $method, string $payload, Closure $complete): void {
+                $this->pending = $complete;
+            }
+        };
+        NativeModules::useTransport($transport);
+        try {
+            $calls = [];
+            (new AuthVault())->retrieve('session.primary', static function (AuthOperationState $state, ?string $secret, ?string $error) use (&$calls): void {
+                $calls[] = [$state, $secret, $error];
+            });
+            $assert($calls === [], 'Retrieval must wait for the native response');
+            $assert($transport->pending !== null);
+            ($transport->pending)($status, $payload);
+            $assert($calls === [[$expectedState, $expectedSecret, $expectedError]], 'Native completion must call back exactly once with the expected state');
+        } finally {
+            NativeModules::useTransport(null);
+        }
+    });
+}
+
 $failed = 0;
 foreach ($tests as $name => $run) {
     try { $run(); fwrite(STDOUT, "PASS {$name}\n"); }

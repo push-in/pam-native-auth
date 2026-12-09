@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 - 2026-12-09
+
+- Fixed: vault retrieval now completes with a failed state and no secret when
+  the native module returns a textual error. Previously, decoding that error
+  as a wire map could throw before the callback and leave callers waiting.
+- Tests: asynchronous retrieval covers successful reads, missing credentials,
+  denied reads and textual/empty native failures. No native code changes.
+
 ## 0.5.0 - 2026-12-08
 
 - Added: `DeviceKey` (`auth.devicekey` module), non-exportable ECDSA P-256
