@@ -46,7 +46,7 @@ $pkce = Pkce::generate(); // Send $pkce->challenge to your OAuth 2.1 authorizati
 });
 ```
 
-The vault uses AES-256-GCM with a non-exportable Android Keystore key. On Apple platforms it uses a generic-password Keychain item and defaults to `WhenUnlockedThisDeviceOnly`. PKCE uses SHA-256 (`S256`) and a cryptographically random verifier.
+The vault uses AES-256-GCM with a non-exportable Android Keystore key. On Apple platforms it uses a generic-password Keychain item and defaults to `WhenUnlockedThisDeviceOnly`. `CredentialAccessibility::AfterFirstUnlock` and `::WhenUnlocked` are not device-only on Apple platforms: the Keychain item goes into encrypted device and iCloud backups and is restored on a different device, so a stored session token keeps working there without a new login. Keep the default `DeviceOnly` for session and refresh tokens unless you need that migration. Android ignores the value: the Keystore key never leaves the device. PKCE uses SHA-256 (`S256`) and a cryptographically random verifier.
 
 Do not store user passwords. Store short-lived sessions or refresh tokens, rotate them server-side, and delete the local credential on logout or revocation.
 
@@ -95,7 +95,7 @@ Platform SDKs, credentials, entitlements, physical hardware and store configurat
 | `DeviceKey` | Non-exportable ECDSA P-256 device keys: public key (SPKI), SHA256withECDSA signatures and a hashed stable device id. |
 | `DeviceKeyPublicKey` / `DeviceKeyProtection` | Public key record and where the private key lives (software, TEE, StrongBox or Secure Enclave). |
 | `Pkce` / `PkcePair` | Generate and verify OAuth 2.1 S256 PKCE material. |
-| `CredentialAccessibility` | Choose the native credential accessibility policy. |
+| `CredentialAccessibility` | Choose the native credential accessibility policy; only `DeviceOnly` (the default) keeps the secret out of iOS backups restored on another device. |
 | `AuthOperationState` | Typed result state for vault operations. |
 
 All coded states, kinds and variants are sequential integer-backed enums. Use enum cases in application code; do not depend on raw wire numbers.

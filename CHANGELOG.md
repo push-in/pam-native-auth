@@ -74,6 +74,10 @@
 
 ## Unreleased
 
+- Document that `CredentialAccessibility::AfterFirstUnlock` and `::WhenUnlocked`
+  secrets migrate to another device through iOS backups; `DeviceOnly` stays the
+  default.
+
 ## 0.3.2 - 2026-09-06
 
 - Add `AuthVault::exists()` to check for a stored credential on Android and
