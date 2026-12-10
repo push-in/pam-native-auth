@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 - 2026-12-10
+
+- Docs: `CredentialAccessibility::AfterFirstUnlock` and `::WhenUnlocked` secrets
+  migrate to another device through iOS backups; only `DeviceOnly` (the default)
+  keeps them on the device. No code changes.
+
 ## 0.5.1 - 2026-12-09
 
 - Fixed: vault retrieval now completes with a failed state and no secret when
@@ -71,8 +77,6 @@
 - Owns the optional biometric compatibility capability extracted from the 1.46 core.
 - Preserves PHP aliases and native contracts during migration.
 
-
-## Unreleased
 
 ## 0.3.2 - 2026-09-06
 
