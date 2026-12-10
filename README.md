@@ -67,13 +67,13 @@ Do not store user passwords. Store short-lived sessions or refresh tokens, rotat
 | Android | `android.permission.USE_BIOMETRIC`, `android.permission.USE_FINGERPRINT` |
 | iOS | `NSFaceIDUsageDescription` ("Authenticate to unlock your account.") |
 
-Platform SDKs, credentials, entitlements, physical hardware and store configuration remain application responsibilities. Passkeys and interactive OAuth authorization are deliberately separate from the vault because they require an app presentation context, associated domains and server-side challenge verification. Those flows will be added only with end-to-end app lifecycle support.
+Platform SDKs, credentials, entitlements, physical hardware and store configuration remain application responsibilities. Passkeys and interactive OAuth authorization are deliberately separate from the vault because they require an app presentation context, associated domains and server-side challenge verification. The sign-in page itself (ASWebAuthenticationSession on iOS, Auth Tab and Custom Tabs on Android) is [`pushinbr/pam-native-auth-session`](https://github.com/push-in/pam-native-auth-session), which pairs with `Pkce` below.
 
 <a id="what-you-can-build"></a>
 ## <picture><img src=".github/assets/icons/sparkle.svg" width="22" height="22" alt=""></picture> What you can build
 
 - Encrypted refresh-token and session storage
-- OAuth 2.1 authorization-code flows with PKCE
+- PKCE pairs for OAuth 2.1 authorization-code flows, with the sign-in page from [`pam-native-auth-session`](https://github.com/push-in/pam-native-auth-session)
 - Logout, revocation and credential-rotation workflows
 - Biometric unlock and concealed content after backgrounding
 - Sessions bound to a hardware key, with signed requests a stolen token cannot reproduce

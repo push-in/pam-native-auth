@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Docs: the README no longer lists OAuth 2.1 authorization-code flows as
+  something this package does. It generates the PKCE pair; the sign-in page
+  is `pushinbr/pam-native-auth-session`.
+
 ## 0.5.1 - 2026-12-09
 
 - Fixed: vault retrieval now completes with a failed state and no secret when
