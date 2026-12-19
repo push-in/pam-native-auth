@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- Security (Android): `AuthVault` honours `CredentialAccessibility`. On
+  Android 9 (API 28) and later, `WhenUnlocked` and `DeviceOnly` (the default)
+  secrets use a second Keystore key created with `setUnlockedDeviceRequired`,
+  which the Keystore refuses while the device is locked, as the iOS Keychain
+  does. Before, every secret used one key readable after the first unlock,
+  also with the device locked. `AfterFirstUnlock` keeps that key. Android 7
+  and 8 have no such flag and behave as before. Each stored value now records
+  its accessibility and key (`v2:<accessibility>:<key>:<ciphertext>`).
+  **Change for users:** with the device locked, `retrieve()` of a
+  `WhenUnlocked`/`DeviceOnly` secret fails with `Credential is unavailable
+  while the device is locked`, and `store()` with `Credential cannot be stored
+  while the device is locked`. Secrets stored by earlier versions stay
+  readable and move to the `DeviceOnly` key on the first `retrieve()` with the
+  device unlocked (their accessibility was never recorded, and `DeviceOnly` is
+  the default); an app that reads them in the background while locked should
+  store them again with `AfterFirstUnlock`.
+- Build: `android/` is a standalone Gradle build of the module (as the PAM
+  CLI generates it), for compiling, unit-testing, linting and running the
+  module-level instrumented tests without an app.
+
 ## 0.5.2 - 2026-12-10
 
 - Docs: `CredentialAccessibility::AfterFirstUnlock` and `::WhenUnlocked` secrets

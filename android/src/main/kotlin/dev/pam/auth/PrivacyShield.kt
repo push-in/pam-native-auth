@@ -7,6 +7,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.Lifecycle
@@ -28,7 +29,7 @@ internal class PrivacyShield(private val activity: FragmentActivity) : Lifecycle
         if (concealed) hideContentAccessibility()
     }
     private var closed = false
-    val concealed: Boolean get() = !closed && cover.visibility == View.VISIBLE
+    val concealed: Boolean get() = !closed && cover.isVisible
 
     init {
         checkMainThread()
