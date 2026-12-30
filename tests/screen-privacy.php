@@ -19,7 +19,13 @@ use Pam\Native\Modules\NativeModuleTransport;
 
 $transport = new class implements NativeModuleTransport {
     public mixed $state = null;
+    /** set: the call fails with this message, as a host answers a failure */
+    public ?string $failure = null;
     public function invoke(int $requestId, string $module, string $method, string $payload, Closure $complete): void {
+        if ($this->failure !== null) {
+            $complete(ModuleResultStatus::Failure, $this->failure);
+            return;
+        }
         $complete(ModuleResultStatus::Success, Wire::map($this->state === null ? [] : ['state' => $this->state]));
     }
 };
@@ -34,6 +40,14 @@ try {
                 ++$count;
             });
         }
+    }
+    // A failed call completes once, closed: the message is not decoded as a wire map.
+    $transport->failure = 'The window is not available.';
+    foreach (['conceal', 'reveal'] as $method) {
+        $answers = [];
+        ScreenPrivacy::$method(static function (ScreenPrivacyResult $actual) use (&$answers): void { $answers[] = $actual; });
+        if ($answers !== [ScreenPrivacyResult::Failed]) throw new RuntimeException("A failed {$method}() must complete once with Failed");
+        ++$count;
     }
 } finally { NativeModules::useTransport(null); }
 echo "$count privacy contract assertions passed\n";

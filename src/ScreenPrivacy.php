@@ -27,8 +27,9 @@ final class ScreenPrivacy
     private static function request(string $method, ScreenPrivacyResult $expected, Closure $complete): int
     {
         return NativeModules::call('auth.privacy', $method, [], static function (NativeModuleResult $result) use ($expected, $complete): void {
-            $value = $result->values()['state'] ?? null;
-            $complete($result->succeeded() && $value === $expected->value ? $expected : ScreenPrivacyResult::Failed);
+            // a failure carries the platform's message, not a wire map
+            $value = $result->succeeded() ? ($result->values()['state'] ?? null) : null;
+            $complete($value === $expected->value ? $expected : ScreenPrivacyResult::Failed);
         });
     }
 }

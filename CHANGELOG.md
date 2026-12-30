@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `Biometrics::availability()`, `Biometrics::authenticate()`, `ScreenPrivacy::conceal()` and
+  `ScreenPrivacy::reveal()` complete when the platform call fails. The PHP side decoded the failure
+  message as a wire map, so the callback never ran and the app got a "Wire payload is truncated."
+  error instead: a screen waiting on the prompt or on the privacy cover waited forever. A failure
+  now completes closed (`Unavailable` or `Failed`), as an answer without a value already did.
+
 ## 0.5.2 - 2026-12-10
 
 - Docs: `CredentialAccessibility::AfterFirstUnlock` and `::WhenUnlocked` secrets

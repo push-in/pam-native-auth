@@ -15,8 +15,9 @@ final class Biometrics
     public static function availability(Closure $complete): int
     {
         return NativeModules::call('auth.biometrics', 'availability', [], static function (NativeModuleResult $result) use ($complete): void {
-            $value = $result->values()['availability'] ?? null;
-            $complete($result->succeeded() && is_int($value)
+            // a failure carries the platform's message, not a wire map
+            $value = $result->succeeded() ? ($result->values()['availability'] ?? null) : null;
+            $complete(is_int($value)
                 ? BiometricAvailability::tryFrom($value) ?? BiometricAvailability::Unavailable
                 : BiometricAvailability::Unavailable);
         });
@@ -31,8 +32,8 @@ final class Biometrics
             }
         }
         return NativeModules::call('auth.biometrics', 'authenticate', ['reason' => $reason, 'cancelLabel' => $cancelLabel], static function (NativeModuleResult $result) use ($complete): void {
-            $value = $result->values()['state'] ?? null;
-            $complete($result->succeeded() && is_int($value)
+            $value = $result->succeeded() ? ($result->values()['state'] ?? null) : null;
+            $complete(is_int($value)
                 ? BiometricResult::tryFrom($value) ?? BiometricResult::Failed
                 : BiometricResult::Failed);
         });
